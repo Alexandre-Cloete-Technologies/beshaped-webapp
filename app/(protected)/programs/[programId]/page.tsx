@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { requireAuth } from "@/features/auth/api/getServerAuth";
 import { getProgramForUser } from "@/features/programs/api/getPrograms";
@@ -7,6 +8,8 @@ import { ProgramWorkout } from "@/features/workouts/components/ProgramWorkout";
 interface ProgramDetailPageProps {
   params: Promise<{ programId: string }>;
 }
+
+export const metadata: Metadata = { title: "Program" };
 
 export default async function ProgramDetailPage({ params }: ProgramDetailPageProps) {
   const { uid } = await requireAuth();

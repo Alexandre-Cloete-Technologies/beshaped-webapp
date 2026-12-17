@@ -4,7 +4,7 @@ Landing, pricing, program store (free + paid PDFs), member sign-up, and a client
 subset of the mobile app. Workspace context and cross-repo rules: ../CLAUDE.md (links to the Notion Dev Hub).
 
 ## Stack
-- Framework: Next.js 16.1 (App Router, React 19.2, server components) · UI: Tailwind v4, react-icons, zod
+- Framework: Next.js 16.4.5 (App Router, React 19.2, server components) · UI: Tailwind v4, react-icons, zod
 - Firebase: client SDK (`lib/firebase.ts`), which server components also use for Firestore reads, plus
   Admin SDK (`lib/firebase-admin.ts`) for session cookies and, after `requireAuth()`, server reads of the
   signed-in user's own data (`adminDb` bypasses security rules) · State: zustand (`features/workouts/stores`)
@@ -38,6 +38,7 @@ subset of the mobile app. Workspace context and cross-repo rules: ../CLAUDE.md (
 ## Conventions
 - A purchase must grant the entitlement server-side (function/webhook), never from the client.
 - Portal features mirror the mobile app's behaviour; keep the list in the Dev Hub's Scope section current.
+- Every page exports `metadata` with a short `title`; `app/layout.tsx` adds "| Beshaped" and holds the default title.
 - Marketing pages: fast, SEO-friendly, mobile-first; most traffic will be phones.
 - Protected pages must call `requireAuth()` (verifies the session cookie with the Admin SDK); the middleware
   alone is not a security check. Every page under `app/(protected)/` calls it, so a page there is a server
