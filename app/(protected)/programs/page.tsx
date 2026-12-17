@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import { requireAuth } from "@/features/auth/api/getServerAuth";
 import { getProgramsForUser } from "@/features/programs/api/getPrograms";
 import { ListErrorFallback } from "@/components/ListErrorFallback";
 import ProgramsList from "@/features/programs/components/ProgramsList";
 import { Suspense } from "react";
 import { ErrorBoundary } from "react-error-boundary";
+
+export const metadata: Metadata = { title: "Programs" };
 
 export default async function ProgramsPage() {
   const { uid } = await requireAuth();

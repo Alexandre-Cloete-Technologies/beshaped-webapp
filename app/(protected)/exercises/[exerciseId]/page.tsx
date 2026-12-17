@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAuth } from "@/features/auth/api/getServerAuth";
@@ -12,6 +13,8 @@ interface ExerciseDetailPageProps {
   }>;
 }
 
+
+export const metadata: Metadata = { title: "Exercise" };
 
 export default async function ExerciseDetailPage({ params }: ExerciseDetailPageProps) {
   await requireAuth();

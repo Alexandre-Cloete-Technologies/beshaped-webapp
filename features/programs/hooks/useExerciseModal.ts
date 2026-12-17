@@ -14,10 +14,7 @@ export function useExerciseModal() {
 
   // Fetch exercise details when modal opens
   useEffect(() => {
-    if (!isInfoModalVisible || !selectedExerciseId) {
-      setModalExerciseDetail(null);
-      return;
-    }
+    if (!isInfoModalVisible || !selectedExerciseId) return;
 
     let cancelled = false;
 
@@ -49,6 +46,7 @@ export function useExerciseModal() {
 
   const openModal = (exerciseId: string) => {
     setSelectedExerciseId(exerciseId);
+    setModalExerciseDetail(null);
     setInfoModalVisible(true);
   };
 
