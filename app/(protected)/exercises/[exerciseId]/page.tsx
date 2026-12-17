@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireAuth } from "@/features/auth/api/getServerAuth";
 import { getExerciseById } from "@/features/exercises/api/getExercises";
 import OptimizedImage from "@/components/OptimizedImage";
+import { getYoutubeEmbedUrl } from "@/features/exercises/utils/youtube";
 import { ExerciseProgress } from "@/features/exercises/components/ExerciseProgress";
 
 interface ExerciseDetailPageProps {
@@ -11,20 +12,6 @@ interface ExerciseDetailPageProps {
   }>;
 }
 
-
-const getYoutubeEmbedUrl = (url: string): string => {
-  try {
-    // youtube.com/watch?v=VIDEO_ID
-    const watchMatch = url.match(/(?:youtube\.com\/watch\?v=)([a-zA-Z0-9_-]{11})/);
-    if (watchMatch) return `https://www.youtube.com/embed/${watchMatch[1]}`;
-    // youtu.be/VIDEO_ID
-    const shortMatch = url.match(/(?:youtu\.be\/)([a-zA-Z0-9_-]{11})/);
-    if (shortMatch) return `https://www.youtube.com/embed/${shortMatch[1]}`;
-    return "";
-  } catch {
-    return "";
-  }
-};
 
 export default async function ExerciseDetailPage({ params }: ExerciseDetailPageProps) {
   await requireAuth();
@@ -36,6 +23,15 @@ export default async function ExerciseDetailPage({ params }: ExerciseDetailPageP
     notFound();
   }
 
+  const videoEmbedUrl = getYoutubeEmbedUrl(exercise.videoUrl);
+  const { setup, posture, execution, breathing, control } = exercise.instructions;
+  const instructionSteps = [
+    { title: "Setup", text: setup },
+    { title: "Posture", text: posture },
+    { title: "Execution", text: execution },
+    { title: "Breathing", text: breathing },
+    { title: "Control", text: control },
+  ].filter((step) => step.text);
 
   return (
     <div className="min-h-screen bg-stone-100">
@@ -49,9 +45,9 @@ export default async function ExerciseDetailPage({ params }: ExerciseDetailPageP
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Video Section */}
-              {exercise.videoUrl && <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl border border-stone-200">
+              {videoEmbedUrl && <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl border border-stone-200">
                 <iframe
-                  src={getYoutubeEmbedUrl(exercise.videoUrl)}
+                  src={videoEmbedUrl}
                   title="Exercise video tutorial"
                   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                   allowFullScreen
@@ -69,16 +65,17 @@ export default async function ExerciseDetailPage({ params }: ExerciseDetailPageP
 
                 <div className="text-black">
                   <span className="font-semibold text-black">Equipment Needed</span>
-                  <p className="text-gray-700">{exercise.equipment}</p>
+                  <p className="text-gray-700">{exercise.equipment || "None"}</p>
                 </div>
 
+                {exercise.muscleGroup && (
+                  <div>
+                    <h3 className="font-semibold mb-2 text-black">Muscle Group</h3>
+                    <span className="bg-black text-white px-3 py-1 rounded-full text-sm">{exercise.muscleGroup}</span>
+                  </div>
+                )}
 
-                <div>
-                  <h3 className="font-semibold mb-2 text-black">Muscle Group</h3>
-                  <span className="bg-black text-white px-3 py-1 rounded-full text-sm">{exercise.muscleGroup}</span>
-                </div>
-
-                <div>
+                {exercise.primaryMuscles.length > 0 && <div>
                   <h3 className="font-semibold mb-2 text-black">Primary Muscles</h3>
                   <div className="flex flex-wrap gap-2">
                     {exercise.primaryMuscles.map((muscle) => (
@@ -90,7 +87,7 @@ export default async function ExerciseDetailPage({ params }: ExerciseDetailPageP
                       </span>
                     ))}
                   </div>
-                </div>
+                </div>}
 
                 {exercise.secondaryMuscles.length > 0 && (
                   <div>
@@ -111,40 +108,22 @@ export default async function ExerciseDetailPage({ params }: ExerciseDetailPageP
             </div>
 
             {/* Instructions Section */}
-            <div className="mt-8 space-y-4">
-              <h2 className="text-2xl font-bold text-black">Instructions</h2>
+            {(exercise.formTextInstructions || instructionSteps.length > 0) && (
+              <div className="mt-8 space-y-4">
+                <h2 className="text-2xl font-bold text-black">Instructions</h2>
 
-              <div>
-                <h3 className="font-semibold text-lg mb-2 text-black">Setup</h3>
-                <p className="text-gray-700">{exercise.instructions.setup}</p>
+                {exercise.formTextInstructions && (
+                  <p className="whitespace-pre-line text-gray-700">{exercise.formTextInstructions}</p>
+                )}
+
+                {instructionSteps.map(({ title, text }) => (
+                  <div key={title}>
+                    <h3 className="font-semibold text-lg mb-2 text-black">{title}</h3>
+                    <p className="text-gray-700">{text}</p>
+                  </div>
+                ))}
               </div>
-
-              {exercise.instructions.posture && (
-                <div>
-                  <h3 className="font-semibold text-lg mb-2 text-black">Posture</h3>
-                  <p className="text-gray-700">{exercise.instructions.posture}</p>
-                </div>
-              )}
-
-              <div>
-                <h3 className="font-semibold text-lg mb-2 text-black">Execution</h3>
-                <p className="text-gray-700">{exercise.instructions.execution}</p>
-              </div>
-
-              {exercise.instructions.breathing && (
-                <div>
-                  <h3 className="font-semibold text-lg mb-2 text-black">Breathing</h3>
-                  <p className="text-gray-700">{exercise.instructions.breathing}</p>
-                </div>
-              )}
-
-              {exercise.instructions.control && (
-                <div>
-                  <h3 className="font-semibold text-lg mb-2 text-black">Control</h3>
-                  <p className="text-gray-700">{exercise.instructions.control}</p>
-                </div>
-              )}
-            </div>
+            )}
 
             {/* Tips Section */}
             {exercise.tips.length > 0 && (

@@ -348,6 +348,7 @@ export function ProgramWorkout({ program: initialProgram }: { program: Program }
         selectedExerciseId={exerciseInfo.selectedExerciseId}
         exerciseDetail={exerciseInfo.modalExerciseDetail}
         isLoading={exerciseInfo.modalExerciseLoading}
+        hasFailed={exerciseInfo.modalExerciseFailed}
         onClose={exerciseInfo.closeModal}
       />
     </div>

@@ -1,29 +1,25 @@
-
 import { db } from "@/lib/firebase";
 import { collection, doc, getDoc, getDocs } from "firebase/firestore";
-import { Exercise } from "../types/exerciseTypes";
+import type { Exercise } from "../types/exerciseTypes";
+import { toExercise } from "../utils/toExercise";
 
 export const getAllExercises = async (): Promise<Exercise[]> => {
     try {
-            const colRef = collection(db, "exercises");
-            const snapshots = await getDocs(colRef);
-            return snapshots.docs.map(doc => ({ ...doc.data(), id: doc.id, createdAt: doc.data().createdAt.toDate().toISOString(), updatedAt: doc.data().updatedAt?.toDate().toISOString() })) as Exercise[];
-    } catch {
+        const snapshots = await getDocs(collection(db, "exercises"));
+        return snapshots.docs.map((snapshot) => toExercise(snapshot.id, snapshot.data()));
+    } catch (error) {
+        console.error("Failed to fetch exercises:", error);
         throw new Error("Failed to fetch exercises.");
     }
 };
 
-export const getExerciseById = async (programId: string): Promise<Exercise> => {
+/** The exercise, or null when it doesn't exist. */
+export const getExerciseById = async (exerciseId: string): Promise<Exercise | null> => {
     try {
-        const docRef = doc(db, "exercises", programId);
-        const docSnap = await getDoc(docRef);
-
-        if(!docSnap.exists()){
-            throw new Error("Program not found");
-        }
-
-        return { ...docSnap.data(), updatedAt: docSnap.data().updatedAt.toDate().toISOString() } as Exercise;
-    } catch {
+        const snapshot = await getDoc(doc(db, "exercises", exerciseId));
+        return snapshot.exists() ? toExercise(snapshot.id, snapshot.data()) : null;
+    } catch (error) {
+        console.error("Failed to fetch exercise:", error);
         throw new Error("Failed to fetch exercise.");
     }
 };

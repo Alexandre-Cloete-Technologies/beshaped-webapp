@@ -10,6 +10,7 @@ export function useExerciseModal() {
   const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
   const [modalExerciseDetail, setModalExerciseDetail] = useState<Exercise | null>(null);
   const [modalExerciseLoading, setModalExerciseLoading] = useState(false);
+  const [modalExerciseFailed, setModalExerciseFailed] = useState(false);
 
   // Fetch exercise details when modal opens
   useEffect(() => {
@@ -22,13 +23,16 @@ export function useExerciseModal() {
 
     const loadExerciseDetail = async () => {
       setModalExerciseLoading(true);
+      setModalExerciseFailed(false);
       try {
         const detail = await getExerciseById(selectedExerciseId);
         if (!cancelled) {
           setModalExerciseDetail(detail);
+          setModalExerciseFailed(detail === null);
         }
       } catch (error) {
         console.error("Failed to load exercise details:", error);
+        if (!cancelled) setModalExerciseFailed(true);
       } finally {
         if (!cancelled) {
           setModalExerciseLoading(false);
@@ -59,6 +63,7 @@ export function useExerciseModal() {
     selectedExerciseId,
     modalExerciseDetail,
     modalExerciseLoading,
+    modalExerciseFailed,
     openModal,
     closeModal,
   };

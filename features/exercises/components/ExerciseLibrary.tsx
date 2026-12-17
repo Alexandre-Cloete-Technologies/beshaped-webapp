@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useState } from "react";
 import { Categories } from "@/features/exercises/constants/exerciseConstants";
 import { getAllExercises } from "@/features/exercises/api/getExercises";
 import { ExerciseStats } from "@/features/exercises/components/ExerciseStats";
@@ -13,27 +13,8 @@ export function ExerciseLibrary() {
   const [selectedCategory, setSelectedCategory] = useState<Categories>(Categories.All);
   const [searchTerm, setSearchTerm] = useState("");
 
-
-  const exercisesPromise = getAllExercises();
-
-
-  const filteredPromise = useMemo(() => {
-    return (async () => {
-
-      const allExercises = await exercisesPromise;
-      const normalizedSearch = searchTerm.toLowerCase().trim();
-
-      return allExercises.filter((ex) => {
-        const matchesSearch = !normalizedSearch ||
-          `${ex.name} ${ex.primaryMuscles}`.toLowerCase().includes(normalizedSearch);
-        const matchesCategory = selectedCategory === Categories.All ||
-          (ex.primaryMuscles?.toString() ?? "N/A").toLowerCase() === selectedCategory.toLowerCase();
-
-        return matchesSearch && matchesCategory;
-      }
-      )
-    })();
-  }, [exercisesPromise, searchTerm, selectedCategory]);
+  // Kept in state so typing in the search box filters the loaded list instead of fetching it again.
+  const [exercisesPromise, setExercisesPromise] = useState(getAllExercises);
 
   return (
     <div className="min-h-screen bg-stone-100">
@@ -49,9 +30,12 @@ export function ExerciseLibrary() {
             </p>
 
             <div className="mt-6 flex flex-wrap gap-3">
-              <Suspense fallback={<p>Loading...</p>}>
-                <ExerciseStats promise={exercisesPromise} />
-              </Suspense>
+              {/* The list below shows the error and the retry button. */}
+              <ErrorBoundary fallback={null} resetKeys={[exercisesPromise]}>
+                <Suspense fallback={<p>Loading...</p>}>
+                  <ExerciseStats promise={exercisesPromise} />
+                </Suspense>
+              </ErrorBoundary>
             </div>
           </section>
 
@@ -84,9 +68,16 @@ export function ExerciseLibrary() {
 
           <section>
             <h2 className="mb-4 text-xl font-semibold text-zinc-900">Exercise List</h2>
-            <ErrorBoundary FallbackComponent={ListErrorFallback}>
+            <ErrorBoundary
+              FallbackComponent={ListErrorFallback}
+              onReset={() => setExercisesPromise(getAllExercises())}
+            >
               <Suspense fallback={<p>Loading exercises...</p>}>
-                <ExerciseList exercisesPromise={filteredPromise} />
+                <ExerciseList
+                  exercisesPromise={exercisesPromise}
+                  searchTerm={searchTerm}
+                  category={selectedCategory}
+                />
               </Suspense>
             </ErrorBoundary>
           </section>

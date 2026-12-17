@@ -10,6 +10,7 @@ type ExerciseDetailModalProps = {
     selectedExerciseId: string | null;
     exerciseDetail: Exercise | null;
     isLoading: boolean;
+    hasFailed: boolean;
     onClose: () => void;
 };
 
@@ -19,6 +20,7 @@ export function ExerciseDetailModal({
     selectedExerciseId,
     exerciseDetail,
     isLoading,
+    hasFailed,
     onClose,
 }: ExerciseDetailModalProps) {
     if (!isVisible || !selectedExerciseId) {
@@ -51,6 +53,10 @@ export function ExerciseDetailModal({
                         <div className="flex items-center justify-center py-16 text-zinc-500">
                             Loading exercise...
                         </div>
+                    ) : hasFailed ? (
+                        <p role="alert" className="py-16 text-center text-zinc-600">
+                            We couldn&apos;t load this exercise. Close this window and try again.
+                        </p>
                     ) : (
                         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-8">
                             <div className="min-w-0 flex-1 space-y-5">
@@ -61,13 +67,18 @@ export function ExerciseDetailModal({
                                     <div className="mt-3 flex flex-col gap-1">
                                         <p className="text-zinc-600">
                                             <span className="font-medium">Primary muscle:</span>{" "}
-                                            {exerciseDetail?.primaryMuscles}
+                                            {exerciseDetail?.primaryMuscles.join(", ") || "N/A"}
                                         </p>
                                         <p className="text-zinc-600">
                                             <span className="font-medium">Secondary muscles:</span>{" "}
-                                            {exerciseDetail?.secondaryMuscles?.join(", ") ?? "N/A"}
+                                            {exerciseDetail?.secondaryMuscles.join(", ") || "N/A"}
                                         </p>
                                     </div>
+                                    {exerciseDetail?.formTextInstructions && (
+                                        <p className="mt-3 whitespace-pre-line text-zinc-700">
+                                            {exerciseDetail.formTextInstructions}
+                                        </p>
+                                    )}
                                     <Link
                                         href={`/exercises/${selectedExerciseId}`}
                                         className="mt-4 inline-flex min-h-11 items-center rounded-md border border-stone-300 px-4 text-sm font-medium text-zinc-700 transition hover:bg-stone-100"
