@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 const benefits = [
   "Monthly workout roadmap",
   "Weekly accountability check-ins",
@@ -20,9 +22,9 @@ export const BecomeMember = () => {
             Everything is structured so you can make progress without burnout.
           </p>
         </div>
-        <button className="rounded-full bg-green-600 px-8 py-3 text-sm font-semibold text-white transition hover:bg-green-700">
+        <Link href="/signup" className="rounded-full bg-green-600 px-8 py-3 text-sm font-semibold text-white transition hover:bg-green-700">
           Join Now
-        </button>
+        </Link>
       </div>
       <div className="mx-auto mt-10 grid max-w-5xl gap-4 md:grid-cols-3">
         {benefits.map((item) => (

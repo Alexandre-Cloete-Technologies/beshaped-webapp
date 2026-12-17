@@ -3,11 +3,10 @@ import type { NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
   const session = request.cookies.get("session")?.value;
+  const isAuthPage = ["/login", "/signup"].includes(request.nextUrl.pathname);
 
-  
   if (!session) {
-    
-    if (request.nextUrl.pathname.startsWith("/login")) {
+    if (isAuthPage) {
       return NextResponse.next();
     }
     return NextResponse.redirect(new URL("/login", request.url));
@@ -24,8 +23,8 @@ export function middleware(request: NextRequest) {
     return response;
   }
 
-  // 2. If session exists and user tries to access login, redirect to dashboard
-  if (session && request.nextUrl.pathname.startsWith("/login")) {
+  // 2. Signed-in members don't need the login or sign-up page
+  if (isAuthPage) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
@@ -38,6 +37,7 @@ export const config = {
     "/dashboard/:path*",
     "/profile/:path*",
     "/login",
+    "/signup",
     "/exercises/:path*",
     "/programs/:path*"
   ],

@@ -1,17 +1,20 @@
 "use client";
 
-import { createContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   signInWithEmailAndPassword,
   signOut as firebaseSignOut,
-  createUserWithEmailAndPassword
+  createUserWithEmailAndPassword,
+  type User,
 } from "firebase/auth";
-import { auth } from "@/lib/firebase";
+import { doc, setDoc } from "firebase/firestore";
+import { auth, db } from "@/lib/firebase";
 import { useAuthState } from "react-firebase-hooks/auth";
 import type { ProfileData, AuthContextType } from "./types/authTypes";
 import { useRouter } from "next/navigation";
 import { createSession, deleteSession } from "./api/actions";
 import { subscribeToUserProfile } from "./api/subscribeToUserProfile";
+import { SessionError } from "./utils/authErrors";
 
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -25,12 +28,27 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Only the signed-in user's own profile; null while signed out or before the doc exists.
   const user = profile && profile.uid === uid ? profile : null;
 
+  // Sign-in and the auth listener below both need the cookie; they share one request while it's running.
+  const pendingSession = useRef<{ uid: string; promise: Promise<void> } | null>(null);
+
+  const startSession = useCallback((sessionUser: User): Promise<void> => {
+    if (pendingSession.current?.uid === sessionUser.uid) return pendingSession.current.promise;
+
+    const promise = (async () => {
+      const result = await createSession(await sessionUser.getIdToken());
+      if (!result.success) throw new SessionError("Could not create the session cookie");
+    })().finally(() => {
+      if (pendingSession.current?.promise === promise) pendingSession.current = null;
+    });
+    pendingSession.current = { uid: sessionUser.uid, promise };
+    return promise;
+  }, []);
+
   useEffect(() => {
     const syncSession = async () => {
       if (authUser) {
         try {
-          const token = await authUser.getIdToken();
-          await createSession(token);
+          await startSession(authUser);
           router.refresh();
         } catch (err) {
           console.error("Failed to sync session:", err);
@@ -42,7 +60,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
 
     if (!loading) syncSession();
-  }, [authUser, loading, router]);
+  }, [authUser, loading, router, startSession]);
 
   useEffect(() => {
     if (!uid) return;
@@ -50,19 +68,30 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return subscribeToUserProfile(uid, setProfile, () => setProfile(null));
   }, [uid]);
 
+  // Both reject on failure, so the page can show the message and stay put. They resolve once the session cookie is
+  // set: /dashboard redirects to /login without it.
   const signIn = async (email: string, password: string) => {
     try {
-      await signInWithEmailAndPassword(auth, email, password);
+      const { user: signedIn } = await signInWithEmailAndPassword(auth, email, password);
+      await startSession(signedIn);
     } catch (error) {
       setError(error as Error);
+      throw error;
     }
   };
 
-  const signUp = async (email: string, password: string) => {
+  const signUp = async (name: string, email: string, password: string) => {
     try {
-      await createUserWithEmailAndPassword(auth, email, password);
+      const { user: created } = await createUserWithEmailAndPassword(auth, email, password);
+      // The server creates the rest of users/{uid} (onUserCreated) and keeps a name that's already there. The
+      // account exists by now, so a failed name write doesn't fail the sign-up.
+      const saveName = setDoc(doc(db, "users", created.uid), { displayName: name }, { merge: true }).catch((err) =>
+        console.error("Failed to save the member's name:", err),
+      );
+      await Promise.all([startSession(created), saveName]);
     } catch (error) {
       setError(error as Error);
+      throw error;
     }
   };
 
