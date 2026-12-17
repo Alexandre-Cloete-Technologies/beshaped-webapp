@@ -14,11 +14,13 @@ export const ExerciseCard = ({ id, name, primaryMuscles, secondaryMuscles }: Exe
 
       <div className="mt-4 flex flex-col items-start gap-2">
         <span className="rounded-md bg-white px-3 py-1 text-xs text-zinc-700">
-          Primary: {primaryMuscles}
+          Primary: {primaryMuscles.join(", ") || "General"}
         </span>
-        <span className="rounded-md bg-white px-3 py-1 text-xs text-zinc-700">
-          Secondary: {secondaryMuscles?.join(", ")}
-        </span>
+        {secondaryMuscles.length > 0 && (
+          <span className="rounded-md bg-white px-3 py-1 text-xs text-zinc-700">
+            Secondary: {secondaryMuscles.join(", ")}
+          </span>
+        )}
       </div>
 
       <Link

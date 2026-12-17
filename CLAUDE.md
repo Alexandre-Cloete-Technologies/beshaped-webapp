@@ -28,6 +28,8 @@ subset of the mobile app. Workspace context and cross-repo rules: ../CLAUDE.md (
   change both together. Log writes run in the browser as the signed-in user (security rules apply).
 - `features/<area>/{api,types,components,hooks}`: auth, programs, exercises, products. Firestore reads live in
   `features/*/api/*.ts`, types in `features/*/types/*.ts`
+- `features/exercises/utils/toExercise.ts`: the only place stored exercises are read; it evens out old and new shapes
+  (the coach portal writes `musclesInvolved`, no `updatedAt` until the first edit, and null for cleared fields)
 - `features/auth/`: `AuthContext` (client sign-in → `createSession` server action → Admin session cookie; the
   profile comes from a `users/{uid}` listener, `subscribeToUserProfile`, because the doc is created server-side
   a few seconds after sign-up), `getServerAuth.requireAuth()`, `AuthGuard`

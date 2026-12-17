@@ -1,32 +1,28 @@
+/** An exercise as the pages use it. `toExercise` fills every field, so readers don't need null checks. */
 export interface Exercise {
     id: string;
-    anatomicalIllustration: string;
-    anatomyExerciseWalkthrough: string;
-    category: string;
-    createdAt: string;
-    createdBy: string;
+    name: string;
     description: string;
     equipment: string;
-    instructions: ExerciseInstructions;
     muscleGroup: string;
-    musclesInvolved: string[];
-    name: string;
     primaryMuscles: string[];
     secondaryMuscles: string[];
-    thumbnailUrl: string;
+    /** The coach's form guide, as written in the coach portal. */
+    formTextInstructions: string;
+    /** Older exercises only; the portal no longer edits these. */
+    instructions: ExerciseInstructions;
     tips: string[];
-    updatedAt?: string;
     videoUrl: string;
+    anatomicalIllustration: string;
+    anatomyExerciseWalkthrough: string;
 }
 
-interface ExerciseInstructions {
+export interface ExerciseInstructions {
     setup: string;
-    posture?: string;
+    posture: string;
     execution: string;
-    breathing?: string;
-    control?: string;
-};
+    breathing: string;
+    control: string;
+}
 
 export type ExerciseListItem = Pick<Exercise, "id" | "name" | "primaryMuscles" | "secondaryMuscles">;
-export type ExerciseUpdate = Partial<Exercise>;
-export type ExerciseCreate = Omit<Exercise, "createdAt" | "updatedAt" | "id">;
