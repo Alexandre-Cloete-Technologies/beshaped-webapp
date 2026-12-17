@@ -1,4 +1,5 @@
 import { Space_Grotesk } from "next/font/google";
+import Link from "next/link";
 import type { IconType } from "react-icons";
 import {
   TbBarbell,
@@ -214,12 +215,12 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              <button
-                type="button"
-                className="mt-10 w-full border border-black bg-transparent py-3.5 text-sm font-bold uppercase tracking-wider text-zinc-900 transition hover:bg-zinc-50"
+              <Link
+                href="/signup"
+                className="mt-10 block w-full text-center border border-black bg-transparent py-3.5 text-sm font-bold uppercase tracking-wider text-zinc-900 transition hover:bg-zinc-50"
               >
                 Sign up
-              </button>
+              </Link>
             </article>
 
             {/* Gold – most popular */}
@@ -248,12 +249,12 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              <button
-                type="button"
-                className="mt-10 w-full bg-[#00a62c] py-3.5 text-sm font-bold uppercase tracking-wider text-white transition hover:opacity-90"
+              <Link
+                href="/signup"
+                className="mt-10 block w-full text-center bg-[#00a62c] py-3.5 text-sm font-bold uppercase tracking-wider text-white transition hover:opacity-90"
               >
                 Sign up
-              </button>
+              </Link>
             </article>
 
             {/* Platinum */}
@@ -279,12 +280,12 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
-              <button
-                type="button"
-                className="mt-10 w-full border border-black bg-transparent py-3.5 text-sm font-bold uppercase tracking-wider text-zinc-900 transition hover:bg-zinc-50"
+              <Link
+                href="/signup"
+                className="mt-10 block w-full text-center border border-black bg-transparent py-3.5 text-sm font-bold uppercase tracking-wider text-zinc-900 transition hover:bg-zinc-50"
               >
                 Sign up
-              </button>
+              </Link>
             </article>
           </div>
         </div>

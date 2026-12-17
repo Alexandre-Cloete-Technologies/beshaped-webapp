@@ -21,7 +21,7 @@ subset of the mobile app. Workspace context and cross-repo rules: ../CLAUDE.md (
 ## Structure
 - `app/(public)/`: marketing landing page (`page.tsx`; program cards and prices are hardcoded) and, on the
   feature branch, `products/` store pages
-- `app/(auth)/login`: login · `app/(protected)/`: members area (`dashboard`, `programs`, `exercises`)
+- `app/(auth)/`: `login`, `signup`, `forgot-password` (messages in `features/auth/utils/authErrors.ts`) · `app/(protected)/`: members area (`dashboard`, `programs`, `exercises`)
 - `middleware.ts`: redirects to `/login` when there is no `session` cookie (presence only, not verified)
 - `features/workouts/`: program workout logging (Start / Finish / Discard / edit, resume, previous sets). Its
   `utils/`, `api/` and `stores/` are ports of the mobile app's `fitness/lib/*` and `stores/useWorkoutStore.ts`:
