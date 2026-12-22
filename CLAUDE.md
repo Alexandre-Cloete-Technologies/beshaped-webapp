@@ -19,8 +19,11 @@ subset of the mobile app. Workspace context and cross-repo rules: ../CLAUDE.md (
 - Dev: `npm run dev` · Build: `npm run build` · Typecheck: `npx tsc --noEmit` · Lint: `npm run lint` · Test: none
 
 ## Structure
-- `app/(public)/`: marketing landing page (`page.tsx`; program cards and prices are hardcoded) and, on the
-  feature branch, `products/` store pages
+- `app/(public)/`: marketing landing page (`page.tsx`; coaching plan prices are hardcoded) and
+  `training-programs/` (public catalogue and program pages; `/programs` is the members area). Programs come from
+  `features/programs/api/getProgramCatalogue.ts`: free and paid ones only, same rule as the mobile app's
+  `lib/program-access.ts`, as a summary without exercises. Pages refresh every 5 minutes; a failed refresh keeps
+  the last good page, so don't catch Firestore errors there. Paid programs say "Coming soon" until checkout exists.
 - `app/(auth)/`: `login`, `signup`, `forgot-password` (messages in `features/auth/utils/authErrors.ts`) · `app/(protected)/`: members area (`dashboard`, `programs`, `exercises`)
 - `middleware.ts`: redirects to `/login` when there is no `session` cookie (presence only, not verified)
 - `features/workouts/`: program workout logging (Start / Finish / Discard / edit, resume, previous sets). Its

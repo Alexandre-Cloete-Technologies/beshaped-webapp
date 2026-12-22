@@ -13,6 +13,7 @@ import {
 import { Hero } from "../../components/Hero";
 import { MeetTheTrainer } from "../../components/MeetTheTrainer";
 import OptimizedImage from "@/components/OptimizedImage";
+import { ProgramCatalogue } from "@/features/programs/components/ProgramCatalogue";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -84,6 +85,9 @@ const goldTierFeatures = [
   "24hr Support Response",
   "Form Video Analysis",
 ];
+
+/** The program cards come from Firestore: changes show up within 5 minutes. */
+export const revalidate = 300;
 
 export default function Home() {
   return (
@@ -190,7 +194,7 @@ export default function Home() {
       </section>
 
       {/* Become a member – pricing */}
-      <section id="pricing" className="bg-white px-6 py-16 text-zinc-900 md:py-20">
+      <section id="pricing" className="scroll-mt-12 bg-white px-6 py-16 text-zinc-900 md:py-20">
         <div className="mx-auto max-w-6xl">
           <h2 className="text-center text-2xl font-bold uppercase text-zinc-900 md:text-3xl lg:text-[2rem]">
             Become a member
@@ -292,67 +296,12 @@ export default function Home() {
       </section>
 
       {/* Workout programs */}
-      <section id="programs" className="bg-white px-6 py-16 md:py-20">
+      <section id="programs" className="scroll-mt-12 bg-white px-6 py-16 md:py-20">
         <div className="mx-auto max-w-6xl">
           <h2 className="text-2xl font-bold uppercase  text-[#0a1a32] md:text-3xl lg:text-[2rem] lg:leading-tight">
             Workout programs
           </h2>
-          <div className="mt-10 grid gap-8 md:grid-cols-3 md:items-stretch">
-            {[
-              {
-                weeks: "6 Weeks",
-                title: "bEshaped Hypertrophy & strength training program",
-                price: "N$799.00",
-                img: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?q=80&w=600&auto=format&fit=crop",
-              },
-              {
-                weeks: "12 Weeks",
-                title: "bEshaped Weight-loss program",
-                price: "N$599.00",
-                img: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?q=80&w=600&auto=format&fit=crop",
-              },
-              {
-                weeks: "12 Weeks",
-                title: "bEshaped muscle building program",
-                price: "N$499.00",
-                img: "https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?q=80&w=600&auto=format&fit=crop",
-              },
-            ].map((program) => (
-              <article
-                key={program.title}
-                className="flex h-full flex-col overflow-hidden border border-black bg-white"
-              >
-                <div className="relative aspect-[5/4] w-full shrink-0 overflow-hidden bg-zinc-100">
-                  <OptimizedImage
-                    src={program.img}
-                    alt={program.title}
-                    className="h-full w-full object-cover grayscale"
-                    width={1000}
-                    height={1000}
-                  />
-                  <span className="absolute left-0 top-0 m-4 bg-[#00a62c] px-3 py-1.5 text-[10px] font-bold uppercase leading-none tracking-wider text-white md:text-xs">
-                    {program.weeks}
-                  </span>
-                </div>
-                <div className="flex flex-1 flex-col p-6 md:p-7">
-                  <h3 className="text-sm font-bold uppercase leading-snug tracking-wide text-zinc-900 md:text-[15px]">
-                    {program.title}
-                  </h3>
-                  <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pt-8">
-                    <p className="text-xl font-black tracking-tight text-zinc-900 md:text-2xl">
-                      {program.price}
-                    </p>
-                    <button
-                      type="button"
-                      className="bg-black px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-zinc-800"
-                    >
-                      Buy now
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+          <ProgramCatalogue max={3} />
         </div>
       </section>
 
