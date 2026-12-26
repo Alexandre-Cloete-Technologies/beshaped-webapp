@@ -70,6 +70,17 @@ export function SignUpForm() {
         <button type="submit" disabled={submitting} className={authButtonClass}>
           {submitting ? "Creating account..." : "Sign Up"}
         </button>
+        <p className="text-center text-xs leading-relaxed text-zinc-500">
+          By signing up, you agree to the{" "}
+          <Link href="/terms" className={authLinkClass}>
+            terms
+          </Link>{" "}
+          and{" "}
+          <Link href="/privacy" className={authLinkClass}>
+            privacy policy
+          </Link>
+          .
+        </p>
         <p className="text-center text-sm text-zinc-500">
           Already have an account?{" "}
           <Link href="/login" className={authLinkClass}>

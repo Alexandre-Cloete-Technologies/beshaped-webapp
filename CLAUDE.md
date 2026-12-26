@@ -24,6 +24,9 @@ subset of the mobile app. Workspace context and cross-repo rules: ../CLAUDE.md (
   `features/programs/api/getProgramCatalogue.ts`: free and paid ones only, same rule as the mobile app's
   `lib/program-access.ts`, as a summary without exercises. Pages refresh every 5 minutes; a failed refresh keeps
   the last good page, so don't catch Firestore errors there. Paid programs say "Coming soon" until checkout exists.
+- `app/(public)/(legal)/`: `privacy`, `terms`, `refunds`, `delete-account`. Contact and business details come from
+  `lib/site-details.ts`; missing text uses `ToConfirm` (yellow marker). `LEGAL_PAGES_ARE_DRAFT` shows the draft notice
+  and blocks indexing until the text is approved.
 - `app/(auth)/`: `login`, `signup`, `forgot-password` (messages in `features/auth/utils/authErrors.ts`) · `app/(protected)/`: members area (`dashboard`, `programs`, `exercises`)
 - `middleware.ts`: redirects to `/login` when there is no `session` cookie (presence only, not verified)
 - `features/workouts/`: program workout logging (Start / Finish / Discard / edit, resume, previous sets). Its

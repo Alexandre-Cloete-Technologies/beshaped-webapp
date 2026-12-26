@@ -10,6 +10,8 @@ import {
   TbToolsKitchen2,
   TbTrendingUp,
 } from "react-icons/tb";
+import { Contact } from "../../components/Contact";
+import { Faq } from "../../components/Faq";
 import { Hero } from "../../components/Hero";
 import { MeetTheTrainer } from "../../components/MeetTheTrainer";
 import OptimizedImage from "@/components/OptimizedImage";
@@ -304,6 +306,10 @@ export default function Home() {
           <ProgramCatalogue max={3} />
         </div>
       </section>
+
+      <Faq />
+
+      <Contact />
 
       {/* Final CTA */}
       <section className="flex min-h-[min(70vh,520px)] flex-col items-center justify-center bg-black px-6 py-24 text-center text-white md:py-32">
