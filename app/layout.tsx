@@ -23,6 +23,8 @@ const description =
 
 // A page's own `title` is shown as "<title> | Beshaped"; pages without one use the default.
 export const metadata: Metadata = {
+  // Sharing images need a full address. Netlify sets URL to the site's main address.
+  metadataBase: new URL(process.env.URL ?? "http://localhost:3000"),
   title: { default: title, template: "%s | Beshaped" },
   description,
   openGraph: { title, description, siteName: "Beshaped", type: "website" },

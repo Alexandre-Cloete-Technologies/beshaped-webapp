@@ -8,8 +8,6 @@ import { FiMenu, FiX } from "react-icons/fi";
 const navItems = [
   { label: "Start Now", href: "/#start" },
   { label: "Programs", href: "/#programs" },
-  { label: "FAQ", href: "/#faq" },
-  { label: "Contact", href: "/#contact" },
 ];
 
 export const Navbar = () => {
