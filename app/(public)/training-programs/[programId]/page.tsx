@@ -19,7 +19,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const program = await getCatalogueProgram((await params).programId);
-  if (!program) return {};
+  if (!program) return { title: "Page not found" };
   // Without a description the site's own one applies.
   return { title: program.name, ...(program.description && { description: program.description }) };
 }

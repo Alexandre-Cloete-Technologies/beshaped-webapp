@@ -5,6 +5,7 @@ import { adminAuth } from "@/lib/firebase-admin";
 
 const FIVE_DAYS_IN_MS = 60 * 60 * 24 * 5 * 1000;
 
+/** `isNew` is false when the browser already had a session cookie and this only renewed it. */
 export async function createSession(token: string) {
   try {
     if (!token) throw new Error("Token required");
@@ -16,6 +17,7 @@ export async function createSession(token: string) {
 
     // 2. Set the cookie
     const cookieStore = await cookies();
+    const isNew = !cookieStore.has("session");
     cookieStore.set("session", sessionCookie, {
       maxAge: FIVE_DAYS_IN_MS / 1000,
       httpOnly: true,
@@ -24,15 +26,17 @@ export async function createSession(token: string) {
       path: "/",
     });
 
-    return { success: true };
+    return { success: true, isNew };
   } catch (error) {
     console.error("Session creation error:", error);
-    return { success: false, error: "Invalid token" };
+    return { success: false, isNew: false, error: "Invalid token" };
   }
 }
 
+/** `removed` is false when there was no session cookie to delete. */
 export async function deleteSession() {
   const cookieStore = await cookies();
-  cookieStore.delete("session");
-  return { success: true };
+  const removed = cookieStore.has("session");
+  if (removed) cookieStore.delete("session");
+  return { success: true, removed };
 }

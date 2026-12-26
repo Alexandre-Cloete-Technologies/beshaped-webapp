@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 export const Footer = () => {
   return (
@@ -11,15 +12,9 @@ export const Footer = () => {
               height={40}
         />
         <nav className="flex gap-8 text-xs font-semibold uppercase tracking-[0.25em] text-zinc-400">
-          <a href="#programs" className="transition hover:text-white">
+          <Link href="/#programs" className="transition hover:text-white">
             Programs
-          </a>
-          <a href="#faq" className="transition hover:text-white">
-            FAQs
-          </a>
-          <a href="#contact" className="transition hover:text-white">
-            Contact
-          </a>
+          </Link>
         </nav>
         <p className="text-xs text-zinc-500">Designed and Developed by Alexandre Cloete Technologies</p>
       </div>

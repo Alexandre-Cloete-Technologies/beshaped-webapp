@@ -29,14 +29,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const user = profile && profile.uid === uid ? profile : null;
 
   // Sign-in and the auth listener below both need the cookie; they share one request while it's running.
-  const pendingSession = useRef<{ uid: string; promise: Promise<void> } | null>(null);
+  const pendingSession = useRef<{ uid: string; promise: Promise<boolean> } | null>(null);
 
-  const startSession = useCallback((sessionUser: User): Promise<void> => {
+  // Resolves to true when the browser had no session cookie yet.
+  const startSession = useCallback((sessionUser: User): Promise<boolean> => {
     if (pendingSession.current?.uid === sessionUser.uid) return pendingSession.current.promise;
 
     const promise = (async () => {
       const result = await createSession(await sessionUser.getIdToken());
       if (!result.success) throw new SessionError("Could not create the session cookie");
+      return result.isNew;
     })().finally(() => {
       if (pendingSession.current?.promise === promise) pendingSession.current = null;
     });
@@ -45,17 +47,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
+    // Refresh only when the cookie appeared or went away. Refreshing a page that returns 404 reloads it in full,
+    // which runs this again: refreshing every time would reload that page forever.
     const syncSession = async () => {
       if (authUser) {
         try {
-          await startSession(authUser);
-          router.refresh();
+          if (await startSession(authUser)) router.refresh();
         } catch (err) {
           console.error("Failed to sync session:", err);
         }
       } else {
-        await deleteSession();
-        router.refresh();
+        const { removed } = await deleteSession();
+        if (removed) router.refresh();
       }
     }
 
